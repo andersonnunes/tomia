@@ -25,7 +25,7 @@ Estrutura em camadas e banco vêm de `01-base-backend-infra`. As rotas administr
 
 **Validade curta do token.** Expiração em 60 minutos por padrão, configurável. Sem refresh token no MVP.
 
-**Proteção por padrão.** Toda rota exige autenticação (`FallbackPolicy`); só saúde, documentação e consulta do leitor recebem `AllowAnonymous`. Uma rota nova fica protegida mesmo que ninguém lembre de configurá-la.
+**Proteção por padrão.** Toda rota exige autenticação (`FallbackPolicy`); só saúde, documentação, a rota de autenticação e consulta do leitor recebem `AllowAnonymous`. Uma rota nova fica protegida mesmo que ninguém lembre de configurá-la.
 
 ## Risks / Trade-offs
 

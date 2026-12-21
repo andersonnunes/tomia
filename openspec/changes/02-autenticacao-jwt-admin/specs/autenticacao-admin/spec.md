@@ -33,8 +33,12 @@ O sistema SHALL exigir um token JWT válido em todas as rotas administrativas, e
 - **THEN** o sistema processa a requisição normalmente
 
 ### Requirement: Rotas públicas
-O sistema SHALL manter acessíveis sem token as rotas de saúde, de documentação e de consulta do leitor definidas nas demais changes.
+O sistema SHALL manter acessíveis sem token as rotas de saúde, de documentação, de autenticação e de consulta do leitor definidas nas demais changes.
 
 #### Scenario: Saúde sem token
 - **WHEN** um cliente chama a rota de saúde sem token
 - **THEN** o sistema responde normalmente, sem exigir autenticação
+
+#### Scenario: Login sem token
+- **WHEN** um administrador chama a rota de autenticação sem token, enviando credenciais
+- **THEN** o sistema processa as credenciais normalmente, sem exigir token prévio

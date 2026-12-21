@@ -8,7 +8,7 @@ As APIs administrativas da biblioteca (cadastros, estoque, relatórios) não pod
 
 - Emissão de token JWT para usuários administrativos.
 - Validação do token em todas as rotas administrativas, com resposta 401 quando ausente ou inválido.
-- Rotas de consulta do leitor (status de empréstimo e reserva) permanecem públicas, conforme a change `04-emprestimo-devolucao`.
+- Rotas de consulta pública do leitor de empréstimos (definida em `04-emprestimo-devolucao`) e, se assim decidido em `05-reserva-livros`, de reservas.
 
 ## Capabilities
 

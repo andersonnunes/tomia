@@ -5,6 +5,10 @@ services:
       - "8080:8080"
     environment:
       DATABASE_CONNECTION_STRING: "Host=db;Port=5432;Database=${POSTGRES_DB:-tomia};Username=${POSTGRES_USER:-tomia};Password=${POSTGRES_PASSWORD:-tomia}"
+      JWT_SEGREDO: ${JWT_SEGREDO:?defina JWT_SEGREDO com pelo menos 32 bytes}
+      JWT_VALIDADE_MINUTOS: ${JWT_VALIDADE_MINUTOS:-60}
+      ADMIN_USUARIO: ${ADMIN_USUARIO:-admin}
+      ADMIN_SENHA: ${ADMIN_SENHA:?defina ADMIN_SENHA com a senha do administrador}
     depends_on:
       db:
         condition: service_healthy
