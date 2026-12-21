@@ -23,13 +23,13 @@
 
 ## 5. Publicação e documentação
 
-- [ ] 5.1 Ativar GitHub Pages em Settings > Pages com branch `main` e pasta `/docs`, e verificar que o GitHub mostra o endereço publicado
+- [x] 5.1 Ativar GitHub Pages em Settings > Pages com branch `main` e pasta `/docs`, e verificar que o GitHub mostra o endereço publicado
 - [x] 5.2 Atualizar `README.md` com o endereço `https://andersonnunes.github.io/tomia/` e com a lista do change `00-landing-page-github-pages`, e verificar com `grep -n 'andersonnunes.github.io' README.md` que a linha existe
 
 ## 6. Verificação de integração
 
-- [ ] 6.1 Abrir `https://andersonnunes.github.io/tomia/` e verificar status 200 na página e em `assets/tomia-logo.svg`, sem erro 404 no console do navegador
-- [ ] 6.2 Verificar a página publicada nos dois temas e em largura de celular (menu recolhido em hambúrguer, hero empilhado), conforme a spec `landing-page`
+- [x] 6.1 Abrir `https://andersonnunes.github.io/tomia/` e verificar status 200 na página e em `assets/tomia-logo.svg`, sem erro 404 no console do navegador
+- [x] 6.2 Verificar a página publicada nos dois temas e em largura de celular (menu recolhido em hambúrguer, hero empilhado), conforme a spec `landing-page`
 
 ## Workflow follow-up
 
