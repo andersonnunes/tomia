@@ -1,0 +1,6 @@
+# Artefatos locais de build e de teste não entram no contexto da imagem.
+**/bin/
+**/obj/
+**/.vs/
+tests/
+TestResults/
