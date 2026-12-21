@@ -1,0 +1,7 @@
+# Artefatos de build do .NET
+[Bb]in/
+[Oo]bj/
+*.user
+.vs/
+TestResults/
+coverage.opencover.xml

@@ -1,0 +1,29 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_CONNECTION_STRING: "Host=db;Port=5432;Database=${POSTGRES_DB:-tomia};Username=${POSTGRES_USER:-tomia};Password=${POSTGRES_PASSWORD:-tomia}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tomia}
+      POSTGRES_USER: ${POSTGRES_USER:-tomia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tomia}
+    volumes:
+      - tomia-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tomia} -d ${POSTGRES_DB:-tomia}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  tomia-db-data:
