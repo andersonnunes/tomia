@@ -10,7 +10,7 @@ Define o ciclo de empréstimo e devolução de exemplares da biblioteca, o statu
 O sistema SHALL registrar o empréstimo de um exemplar disponível a um leitor cadastrado, e SHALL marcar o exemplar como emprestado.
 
 #### Scenario: Empréstimo válido
-- **WHEN** um administrador registra o empréstimo de um exemplar disponível a um leitor sem pendências
+- **WHEN** um administrador registra o empréstimo de um exemplar disponível a um leitor sem empréstimo atrasado
 - **THEN** o sistema cria o empréstimo com status ativo, define a data de devolução prevista e responde com status HTTP 201
 
 #### Scenario: Exemplar já emprestado
@@ -22,11 +22,19 @@ O sistema SHALL registrar o empréstimo de um exemplar disponível a um leitor c
 - **THEN** o sistema responde com status HTTP 409 e não cria empréstimo
 
 #### Scenario: Limite de empréstimos atingido
-- **WHEN** um administrador tenta emprestar a um leitor que já tem três empréstimos ativos
+- **WHEN** um administrador tenta emprestar a um leitor que já atingiu o limite configurado de empréstimos ativos (padrão três)
 - **THEN** o sistema responde com status HTTP 422 e não cria empréstimo
 
+#### Scenario: Leitor com empréstimo atrasado
+- **WHEN** um administrador tenta emprestar a um leitor que possui empréstimo em status atrasado
+- **THEN** o sistema responde com status HTTP 422 e não cria empréstimo
+
+#### Scenario: Leitor não cadastrado
+- **WHEN** um administrador tenta registrar empréstimo para um leitor inexistente
+- **THEN** o sistema responde com status HTTP 404 e não cria empréstimo
+
 ### Requirement: Devolução de exemplar
-O sistema SHALL registrar a devolução de um exemplar emprestado, marcar o empréstimo como devolvido e liberar o exemplar.
+O sistema SHALL registrar a devolução de um exemplar emprestado, marcar o empréstimo como devolvido e marcar o exemplar como disponível. O encaminhamento do exemplar à fila de reserva é definido em `05-reserva-livros`.
 
 #### Scenario: Devolução no prazo
 - **WHEN** um administrador registra a devolução dentro do prazo

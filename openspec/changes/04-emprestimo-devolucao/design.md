@@ -26,6 +26,8 @@ Exemplar e Leitor vêm de `03-catalogo-livros-leitores`; a proteção administra
 
 **Premissa: prazo de 14 dias e limite de 3 empréstimos ativos por leitor.** O enunciado não define. Ambos são constantes de configuração, não valores fixos no código. Precisam de confirmação; se o professor não definir, ficam como padrão documentado.
 
+**Premissa: pendência é ter empréstimo atrasado.** O enunciado não define pendência. Decisão: um leitor com empréstimo em status `atrasado` não pode pegar novo empréstimo (422). Empréstimo ativo dentro do prazo não é pendência; ele já conta para o limite. Configurável junto com prazo e limite se o professor definir outra regra.
+
 **Premissa: sem multa.** O enunciado não cobra multa; o status atrasado é só informativo.
 
 **Consulta do leitor identificada por CPF, sem autenticação.** O enunciado pede consulta do cliente via API. A consulta devolve apenas empréstimos do CPF informado. Risco de enumeração de CPF: aceito no MVP, registrado como limitação. Alternativa: token de leitor, mais complexo do que o escopo justifica.
