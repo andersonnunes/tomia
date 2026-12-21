@@ -1,4 +1,6 @@
+using Application.Catalogo;
 using Infrastructure.Persistence;
+using Infrastructure.Persistence.Repositorios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,6 +11,11 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
     {
         services.AddDbContext<TomiaDbContext>(options => options.UseNpgsql(connectionString));
+
+        services.AddScoped<IRepositorioLivros, RepositorioLivros>();
+        services.AddScoped<IRepositorioExemplares, RepositorioExemplares>();
+        services.AddScoped<IRepositorioLeitores, RepositorioLeitores>();
+        services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
 
         return services;
     }

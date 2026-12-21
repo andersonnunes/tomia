@@ -1,0 +1,29 @@
+using Application.Catalogo;
+using Domain.Catalogo;
+using Microsoft.EntityFrameworkCore;
+
+namespace Infrastructure.Persistence.Repositorios;
+
+public sealed class RepositorioExemplares(TomiaDbContext contexto) : IRepositorioExemplares
+{
+    public async Task<IReadOnlyList<Exemplar>> ListarPorLivroAsync(Guid livroId, CancellationToken ct) =>
+        await contexto.Exemplares.AsNoTracking()
+            .Where(e => e.LivroId == livroId)
+            .OrderBy(e => e.Id)
+            .ToListAsync(ct);
+
+    // Duas contagens com filtro de estado, sobre o índice (livro_id, estado).
+    public async Task<EstoqueLivro> ContarEstoqueAsync(Guid livroId, CancellationToken ct)
+    {
+        var total = await contexto.Exemplares.CountAsync(e => e.LivroId == livroId, ct);
+        var disponiveis = await contexto.Exemplares
+            .CountAsync(e => e.LivroId == livroId && e.Estado == EstadoExemplar.Disponivel, ct);
+
+        return new EstoqueLivro(total, disponiveis);
+    }
+
+    public Task<bool> ExisteEmprestadoAsync(Guid livroId, CancellationToken ct) =>
+        contexto.Exemplares.AnyAsync(e => e.LivroId == livroId && e.Estado == EstadoExemplar.Emprestado, ct);
+
+    public void Adicionar(Exemplar exemplar) => contexto.Exemplares.Add(exemplar);
+}
