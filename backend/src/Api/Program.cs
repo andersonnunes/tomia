@@ -1,6 +1,7 @@
 using Api.Autenticacao;
 using Api.Catalogo;
 using Api.Emprestimos;
+using Api.Reservas;
 using Api.Saude;
 using Application.Autenticacao;
 using Infrastructure;
@@ -35,6 +36,7 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddAutenticacao(configuracaoAutenticacao);
 builder.Services.AddCatalogo();
 builder.Services.AddEmprestimo(builder.Configuration);
+builder.Services.AddReservas(builder.Configuration);
 builder.Services.AddOpenApi(opcoes => opcoes.AddDocumentTransformer<EsquemaBearerOpenApiTransformer>());
 builder.Services.AddHealthChecks()
     .AddCheck<BancoDadosHealthCheck>("banco-dados");

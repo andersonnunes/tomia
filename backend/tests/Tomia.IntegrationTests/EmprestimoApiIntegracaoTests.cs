@@ -251,7 +251,7 @@ public class EmprestimoApiIntegracaoTests(PostgresFixture postgres) : IAsyncLife
     private async Task ForcarAtrasoAsync(Guid leitorId)
     {
         await using var contexto = CriarContexto();
-        await contexto.Database.ExecuteSqlInterpolatedAsync(
+        await contexto.Database.ExecuteSqlAsync(
             $"UPDATE emprestimos SET \"DataPrevista\" = {new DateOnly(2020, 1, 1)} WHERE \"LeitorId\" = {leitorId}");
     }
 

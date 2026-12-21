@@ -10,6 +10,8 @@ internal sealed class RepositorioLivrosEmMemoria : IRepositorioLivros
     public Task<Livro?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
         Task.FromResult(Livros.FirstOrDefault(l => l.Id == id));
 
+    public Task<Livro?> ObterParaAtualizacaoAsync(Guid id, CancellationToken ct) => ObterPorIdAsync(id, ct);
+
     public Task<bool> IsbnExisteAsync(Isbn isbn, CancellationToken ct) =>
         Task.FromResult(Livros.Any(l => l.Isbn.Valor == isbn.Valor));
 
@@ -41,6 +43,9 @@ internal sealed class RepositorioExemplaresEmMemoria : IRepositorioExemplares
         var disponiveis = doLivro.Count(e => e.Estado == EstadoExemplar.Disponivel);
         return Task.FromResult(new EstoqueLivro(doLivro.Count, disponiveis));
     }
+
+    public Task<Guid?> ObterLivroIdAsync(Guid exemplarId, CancellationToken ct) =>
+        Task.FromResult(Exemplares.FirstOrDefault(e => e.Id == exemplarId)?.LivroId);
 
     public Task<bool> ExisteEmprestadoAsync(Guid livroId, CancellationToken ct) =>
         Task.FromResult(Exemplares.Any(e => e.LivroId == livroId && e.Estado == EstadoExemplar.Emprestado));

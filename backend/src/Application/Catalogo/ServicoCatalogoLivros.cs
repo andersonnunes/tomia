@@ -1,3 +1,4 @@
+using Application.Reservas;
 using Domain.Catalogo;
 
 namespace Application.Catalogo;
@@ -6,7 +7,9 @@ namespace Application.Catalogo;
 public sealed class ServicoCatalogoLivros(
     IRepositorioLivros livros,
     IRepositorioExemplares exemplares,
-    IUnidadeDeTrabalho unidadeDeTrabalho)
+    IUnidadeDeTrabalho unidadeDeTrabalho,
+    GestorFilaReserva gestorFila,
+    TimeProvider relogio)
 {
     public async Task<Guid> CadastrarAsync(string? titulo, string? autor, string? isbn, CancellationToken ct)
     {
@@ -24,19 +27,31 @@ public sealed class ServicoCatalogoLivros(
         return livro.Id;
     }
 
+    // A consulta também reavalia a fila do livro: reserva com prazo vencido expira e o exemplar passa ao próximo.
     public async Task<LivroDetalhe> ObterAsync(Guid id, CancellationToken ct)
     {
-        var livro = await ObterLivroAsync(id, ct);
-        var estoque = await exemplares.ContarEstoqueAsync(id, ct);
-        var lista = await exemplares.ListarPorLivroAsync(id, ct);
+        LivroDetalhe? detalhe = null;
 
-        return new LivroDetalhe(
-            livro.Id,
-            livro.Titulo,
-            livro.Autor,
-            livro.Isbn.Valor,
-            estoque,
-            lista.Select(e => new ExemplarResumo(e.Id, Rotulo(e.Estado))).ToList());
+        await unidadeDeTrabalho.ExecutarEmTransacaoAsync(async () =>
+        {
+            var livro = await livros.ObterParaAtualizacaoAsync(id, ct)
+                ?? throw new RegistroNaoEncontradoException("Livro");
+            var hoje = DateOnly.FromDateTime(relogio.GetLocalNow().DateTime);
+            await gestorFila.ReavaliarAsync(id, hoje, ct);
+
+            var estoque = await exemplares.ContarEstoqueAsync(id, ct);
+            var lista = await exemplares.ListarPorLivroAsync(id, ct);
+
+            detalhe = new LivroDetalhe(
+                livro.Id,
+                livro.Titulo,
+                livro.Autor,
+                livro.Isbn.Valor,
+                estoque,
+                lista.Select(e => new ExemplarResumo(e.Id, Rotulo(e.Estado))).ToList());
+        }, ct);
+
+        return detalhe!;
     }
 
     public async Task<Pagina<LivroResumo>> ListarAsync(int numero, int tamanho, CancellationToken ct)
@@ -89,6 +104,7 @@ public sealed class ServicoCatalogoLivros(
     {
         EstadoExemplar.Disponivel => "disponivel",
         EstadoExemplar.Emprestado => "emprestado",
+        EstadoExemplar.Reservado => "reservado",
         _ => throw new InvalidOperationException($"Estado de exemplar desconhecido: {estado}."),
     };
 }

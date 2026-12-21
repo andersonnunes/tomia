@@ -9,6 +9,12 @@ public sealed class RepositorioLivros(TomiaDbContext contexto) : IRepositorioLiv
     public Task<Livro?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
         contexto.Livros.FirstOrDefaultAsync(l => l.Id == id, ct);
 
+    // FOR UPDATE: serializa as operações de reserva e devolução sobre o mesmo livro.
+    public Task<Livro?> ObterParaAtualizacaoAsync(Guid id, CancellationToken ct) =>
+        contexto.Livros
+            .FromSql($"SELECT * FROM livros WHERE \"Id\" = {id} FOR UPDATE")
+            .FirstOrDefaultAsync(ct);
+
     public Task<bool> IsbnExisteAsync(Isbn isbn, CancellationToken ct) =>
         contexto.Livros.AnyAsync(l => l.Isbn == isbn, ct);
 
