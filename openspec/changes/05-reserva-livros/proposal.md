@@ -10,7 +10,7 @@ Quando todos os exemplares de um livro estão emprestados, o leitor precisa de u
 - Fila de reservas por livro, em ordem de chegada.
 - Atendimento da reserva quando um exemplar é devolvido: o primeiro da fila é notificado e tem o exemplar reservado para si.
 - Cancelamento de reserva pelo leitor ou pelo administrador.
-- Status da reserva (ativa, atendida, cancelada, expirada) atualizado automaticamente.
+- Status da reserva (ativa, atendida, concluída, cancelada, expirada) atualizado automaticamente.
 
 ## Capabilities
 
@@ -18,7 +18,8 @@ Quando todos os exemplares de um livro estão emprestados, o leitor precisa de u
 - `reserva`: criação, fila, atendimento e cancelamento de reservas de livros.
 
 ### Modified Capabilities
-- Nenhuma.
+- `catalogo-livros`: novo estado `reservado` do exemplar; disponíveis passam a excluir exemplares reservados.
+- `emprestimo`: a devolução encaminha o exemplar à fila de reserva quando há reservas ativas.
 
 ## Impact
 

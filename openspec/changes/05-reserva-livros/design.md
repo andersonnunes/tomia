@@ -18,7 +18,7 @@ Depende de `04-emprestimo-devolucao` (devolução e retirada geram empréstimo),
 
 ## Decisions
 
-**Novo estado `reservado` no Exemplar.** O estado passa a ser `disponível | emprestado | reservado`. Alternativa rejeitada: a reserva não segurar o exemplar e apenas avisar o leitor; nesse caso outro leitor poderia pegar o exemplar antes, quebrando a fila. Esta decisão altera o agregado Exemplar de `03-catalogo-livros-leitores` e a regra de empréstimo de `04-emprestimo-devolucao`; ver as specs dessas changes.
+**Novo estado `reservado` no Exemplar.** O estado passa a ser `disponível | emprestado | reservado`. Alternativa rejeitada: a reserva não segurar o exemplar e apenas avisar o leitor; nesse caso outro leitor poderia pegar o exemplar antes, quebrando a fila. Esta decisão altera o agregado Exemplar de `03-catalogo-livros-leitores` e a regra de devolução de `04-emprestimo-devolucao`; os deltas estão em `specs/catalogo-livros/spec.md` e `specs/emprestimo/spec.md`.
 
 **Fila como ordenação por data de criação da reserva.** A posição é derivada, não armazenada. Cancelamentos e expirações não exigem renumeração.
 
@@ -31,5 +31,5 @@ Depende de `04-emprestimo-devolucao` (devolução e retirada geram empréstimo),
 ## Risks / Trade-offs
 
 - [Exemplar reservado fica preso se o leitor não retira e ninguém consulta o livro] → Reavaliação da fila em toda operação sobre o livro; job de fundo fica como evolução se for necessário.
-- [Mudança no agregado Exemplar afeta contagem de disponíveis já especificada] → Disponíveis passa a excluir reservados; spec de estoque atualizada na mesma sessão de planejamento.
+- [Mudança no agregado Exemplar afeta contagem de disponíveis já especificada] → Disponíveis passa a excluir reservados; spec de estoque atualizada pelo delta `specs/catalogo-livros/spec.md`.
 - [Retirada e devolução concorrentes no mesmo livro] → Bloqueio de linha no exemplar e na reserva, na mesma ordem em todas as operações, para evitar deadlock.

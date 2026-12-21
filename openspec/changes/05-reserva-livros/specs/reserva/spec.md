@@ -10,7 +10,7 @@ Define as reservas de livros da biblioteca: o leitor entra na fila quando não h
 O sistema SHALL permitir ao leitor cadastrado reservar um livro sem exemplar disponível, e SHALL colocar a reserva na fila do livro em ordem de chegada.
 
 #### Scenario: Reserva com livro indisponível
-- **WHEN** um leitor sem pendências reserva um livro que não tem exemplar disponível
+- **WHEN** um leitor sem empréstimo atrasado reserva um livro que não tem exemplar disponível
 - **THEN** o sistema cria a reserva com status ativa, na posição seguinte da fila, e responde com status HTTP 201
 
 #### Scenario: Livro com exemplar disponível
@@ -20,6 +20,10 @@ O sistema SHALL permitir ao leitor cadastrado reservar um livro sem exemplar dis
 #### Scenario: Reserva duplicada
 - **WHEN** um leitor tenta reservar um livro para o qual já tem reserva ativa
 - **THEN** o sistema responde com status HTTP 409 e não cria outra reserva
+
+#### Scenario: Leitor com empréstimo atrasado
+- **WHEN** um leitor com empréstimo em status atrasado tenta reservar um livro que não tem exemplar disponível
+- **THEN** o sistema responde com status HTTP 422 e não cria reserva
 
 ### Requirement: Atendimento da fila na devolução
 O sistema SHALL, quando um exemplar de um livro com fila é devolvido, reservar esse exemplar para o primeiro leitor ativo da fila e marcar a reserva como atendida, com prazo de retirada.
@@ -44,7 +48,7 @@ O sistema SHALL permitir que o leitor com reserva atendida retire o exemplar den
 - **THEN** o sistema responde com status HTTP 409 e não cria empréstimo
 
 ### Requirement: Expiração da reserva atendida
-O sistema SHALL marcar a reserva atendida como expirada quando o prazo de retirada passa, e SHALL passar o exemplar para o próximo da fila ou liberá-lo.
+O sistema SHALL marcar a reserva atendida como expirada quando o prazo de retirada vence e a fila é reavaliada, na consulta do livro ou em qualquer operação sobre ele, e SHALL passar o exemplar para o próximo da fila ou liberá-lo.
 
 #### Scenario: Prazo vencido com fila
 - **WHEN** o prazo de retirada de uma reserva atendida vence e há outra reserva ativa na fila
