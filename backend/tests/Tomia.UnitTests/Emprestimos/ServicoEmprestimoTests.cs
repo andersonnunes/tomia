@@ -1,7 +1,10 @@
 using Application.Catalogo;
 using Application.Emprestimos;
 using Domain.Catalogo;
+using Application.Reservas;
 using Domain.Emprestimos;
+using Domain.Reservas;
+using Tomia.UnitTests.Reservas;
 using Tomia.UnitTests.Catalogo;
 
 namespace Tomia.UnitTests.Emprestimos;
@@ -15,6 +18,8 @@ public class ServicoEmprestimoTests
     private readonly RepositorioExemplaresEmMemoria _exemplares = new();
     private readonly RepositorioLeitoresEmMemoria _leitores = new();
     private readonly RepositorioEmprestimosEmMemoria _emprestimos = new();
+    private readonly RepositorioLivrosEmMemoria _livros = new();
+    private readonly RepositorioReservasEmMemoria _reservas = new();
     private readonly UnidadeDeTrabalhoEmMemoria _unidade = new();
     private readonly ServicoEmprestimo _servico;
 
@@ -26,7 +31,10 @@ public class ServicoEmprestimoTests
             _leitores,
             _unidade,
             new PoliticaEmprestimo(prazoDias: 14, limiteAtivos: 3),
-            new RelogioFixo(Hoje));
+            new RelogioFixo(Hoje),
+            _livros,
+            _reservas,
+            new GestorFilaReserva(_reservas, _exemplares, new PoliticaReserva()));
     }
 
     private Exemplar NovoExemplar(EstadoExemplar estado = EstadoExemplar.Disponivel)

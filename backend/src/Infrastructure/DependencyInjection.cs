@@ -1,5 +1,6 @@
 using Application.Catalogo;
 using Application.Emprestimos;
+using Application.Reservas;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Repositorios;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<IRepositorioExemplares, RepositorioExemplares>();
         services.AddScoped<IRepositorioLeitores, RepositorioLeitores>();
         services.AddScoped<IRepositorioEmprestimos, RepositorioEmprestimos>();
+        services.AddScoped<IRepositorioReservas, RepositorioReservas>();
         services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
 
         return services;

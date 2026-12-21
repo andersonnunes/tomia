@@ -16,7 +16,7 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221223428_EmprestimoDevolucao";
+    public override string LastMigrationId => "20261221225215_ReservaLivros";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -140,6 +140,43 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("emprestimos");
             });
 
+        modelBuilder.Entity("Domain.Reservas.Reserva", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CriadaEm")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Estado")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid?>("ExemplarId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("LeitorId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("LivroId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly?>("PrazoRetirada")
+                    .HasColumnType("date");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExemplarId");
+
+                b.HasIndex("LeitorId");
+
+                b.HasIndex("LivroId", "Estado");
+
+                b.ToTable("reservas");
+            });
+
         modelBuilder.Entity("Domain.Catalogo.Exemplar", b =>
             {
                 b.HasOne("Domain.Catalogo.Livro", null)
@@ -160,6 +197,26 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Domain.Catalogo.Leitor", null)
                     .WithMany()
                     .HasForeignKey("LeitorId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Domain.Reservas.Reserva", b =>
+            {
+                b.HasOne("Domain.Catalogo.Exemplar", null)
+                    .WithMany()
+                    .HasForeignKey("ExemplarId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Domain.Catalogo.Leitor", null)
+                    .WithMany()
+                    .HasForeignKey("LeitorId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Domain.Catalogo.Livro", null)
+                    .WithMany()
+                    .HasForeignKey("LivroId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

@@ -1,5 +1,8 @@
 using Application.Catalogo;
+using Application.Reservas;
 using Domain.Catalogo;
+using Domain.Reservas;
+using Tomia.UnitTests.Reservas;
 
 namespace Tomia.UnitTests.Catalogo;
 
@@ -7,16 +10,24 @@ public class ServicoCatalogoLivrosTests
 {
     private const string IsbnValido = "9780306406157";
     private const string OutroIsbnValido = "9780306406140";
+    private static readonly DateOnly Hoje = new(2026, 12, 21);
+    private static readonly CancellationToken Ct = CancellationToken.None;
 
     private readonly RepositorioLivrosEmMemoria _livros = new();
     private readonly RepositorioExemplaresEmMemoria _exemplares;
+    private readonly RepositorioReservasEmMemoria _reservas = new();
     private readonly UnidadeDeTrabalhoEmMemoria _unidade = new();
     private readonly ServicoCatalogoLivros _servico;
 
     public ServicoCatalogoLivrosTests()
     {
         _exemplares = new RepositorioExemplaresEmMemoria();
-        _servico = new ServicoCatalogoLivros(_livros, _exemplares, _unidade);
+        _servico = new ServicoCatalogoLivros(
+            _livros,
+            _exemplares,
+            _unidade,
+            new GestorFilaReserva(_reservas, _exemplares, new PoliticaReserva()),
+            new RelogioAjustavel(Hoje));
     }
 
     private Livro LivroCadastrado(string isbn = IsbnValido)
@@ -79,6 +90,42 @@ public class ServicoCatalogoLivrosTests
         Assert.Equal(1, detalhe.Exemplares.Count(e => e.Estado == "emprestado"));
         Assert.Equal(3, detalhe.Exemplares.Count(e => e.Estado == "disponivel"));
         Assert.Equal(IsbnValido, detalhe.Isbn);
+    }
+
+    [Fact]
+    public async Task Obter_exclui_exemplar_reservado_dos_disponiveis()
+    {
+        var livro = LivroCadastrado();
+        var emprestado = new Exemplar(livro.Id);
+        emprestado.Emprestar();
+        var reservado = new Exemplar(livro.Id);
+        reservado.Reservar();
+        _exemplares.Exemplares.AddRange([emprestado, reservado, new Exemplar(livro.Id), new Exemplar(livro.Id)]);
+
+        var detalhe = await _servico.ObterAsync(livro.Id, CancellationToken.None);
+
+        Assert.Equal(new EstoqueLivro(4, 2), detalhe.Estoque);
+        Assert.Equal(1, detalhe.Exemplares.Count(e => e.Estado == "reservado"));
+    }
+
+    [Fact]
+    public async Task Obter_reavalia_prazo_vencido_e_passa_o_exemplar_ao_proximo_da_fila()
+    {
+        var livro = LivroCadastrado();
+        var reservado = new Exemplar(livro.Id);
+        reservado.Reservar();
+        _exemplares.Exemplares.Add(reservado);
+        var expirada = new Reserva(livro.Id, Guid.NewGuid(), new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero));
+        expirada.Atender(reservado.Id, Hoje.AddDays(-1));
+        var proxima = new Reserva(livro.Id, Guid.NewGuid(), new DateTimeOffset(2026, 12, 2, 10, 0, 0, TimeSpan.Zero));
+        _reservas.Reservas.AddRange([expirada, proxima]);
+
+        await _servico.ObterAsync(livro.Id, Ct);
+
+        Assert.Equal(EstadoReserva.Expirada, expirada.Estado);
+        Assert.Equal(EstadoReserva.Atendida, proxima.Estado);
+        Assert.Equal(reservado.Id, proxima.ExemplarId);
+        Assert.Equal(EstadoExemplar.Reservado, reservado.Estado);
     }
 
     [Fact]

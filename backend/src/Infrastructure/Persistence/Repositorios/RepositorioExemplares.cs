@@ -22,6 +22,12 @@ public sealed class RepositorioExemplares(TomiaDbContext contexto) : IRepositori
         return new EstoqueLivro(total, disponiveis);
     }
 
+    public Task<Guid?> ObterLivroIdAsync(Guid exemplarId, CancellationToken ct) =>
+        contexto.Exemplares.AsNoTracking()
+            .Where(e => e.Id == exemplarId)
+            .Select(e => (Guid?)e.LivroId)
+            .FirstOrDefaultAsync(ct);
+
     public Task<bool> ExisteEmprestadoAsync(Guid livroId, CancellationToken ct) =>
         contexto.Exemplares.AnyAsync(e => e.LivroId == livroId && e.Estado == EstadoExemplar.Emprestado, ct);
 

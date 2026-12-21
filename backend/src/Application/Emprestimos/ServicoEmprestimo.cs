@@ -1,17 +1,23 @@
 using Application.Catalogo;
+using Application.Reservas;
 using Domain.Catalogo;
 using Domain.Emprestimos;
+using Domain.Reservas;
 
 namespace Application.Emprestimos;
 
-// Casos de uso de empréstimo e devolução. Datas de referência vêm do relógio do servidor.
+// Casos de uso de empréstimo, devolução e retirada de reserva. Datas de referência vêm do relógio do servidor.
+// Toda operação sobre um livro bloqueia primeiro a linha do livro (ver IRepositorioLivros.ObterParaAtualizacaoAsync).
 public sealed class ServicoEmprestimo(
     IRepositorioEmprestimos emprestimos,
     IRepositorioExemplares exemplares,
     IRepositorioLeitores leitores,
     IUnidadeDeTrabalho unidadeDeTrabalho,
     PoliticaEmprestimo politica,
-    TimeProvider relogio)
+    TimeProvider relogio,
+    IRepositorioLivros livros,
+    IRepositorioReservas reservas,
+    GestorFilaReserva gestorFila)
 {
     public async Task<Guid> RegistrarAsync(Guid exemplarId, Guid leitorId, CancellationToken ct)
     {
@@ -63,6 +69,10 @@ public sealed class ServicoEmprestimo(
 
         await unidadeDeTrabalho.ExecutarEmTransacaoAsync(async () =>
         {
+            var livroId = await exemplares.ObterLivroIdAsync(exemplarId, ct)
+                ?? throw new RegistroNaoEncontradoException("Exemplar");
+            await livros.ObterParaAtualizacaoAsync(livroId, ct);
+
             var exemplar = await exemplares.ObterParaEmprestimoAsync(exemplarId, ct)
                 ?? throw new RegistroNaoEncontradoException("Exemplar");
 
@@ -76,12 +86,69 @@ public sealed class ServicoEmprestimo(
                 ?? throw new InvalidOperationException(
                     $"O exemplar {exemplar.Id} está emprestado, mas não há empréstimo ativo correspondente.");
 
+            await gestorFila.ReavaliarAsync(livroId, hoje, ct);
+
             emprestimo.Devolver(hoje);
             exemplar.Devolver();
+
+            // Com reserva ativa na fila, o exemplar devolvido vai direto para o primeiro leitor, sem passar por disponível.
+            await gestorFila.AtenderProximaAsync(exemplar, livroId, hoje, ct);
+
             resultado = new DevolucaoRegistrada(emprestimo.Id, hoje);
         }, ct);
 
         return resultado!;
+    }
+
+    // Retirada do exemplar reservado: registra o empréstimo ao leitor da reserva e conclui a reserva.
+    // Aplica as mesmas regras de empréstimo (atraso e limite de ativos), porque a retirada é um novo empréstimo.
+    public async Task<Guid> RetirarReservaAsync(Guid reservaId, CancellationToken ct)
+    {
+        var hoje = DataDeHoje();
+        var emprestimoId = Guid.Empty;
+
+        await unidadeDeTrabalho.ExecutarEmTransacaoAsync(async () =>
+        {
+            var atual = await reservas.ObterPorIdAsync(reservaId, ct)
+                ?? throw new RegistroNaoEncontradoException("Reserva");
+            await livros.ObterParaAtualizacaoAsync(atual.LivroId, ct);
+            await gestorFila.ReavaliarAsync(atual.LivroId, hoje, ct);
+
+            var reserva = await reservas.ObterParaAtualizacaoAsync(reservaId, ct)
+                ?? throw new RegistroNaoEncontradoException("Reserva");
+
+            // Reserva expirada pela reavaliação acima cai aqui: já não está atendida.
+            if (reserva.Estado != EstadoReserva.Atendida)
+            {
+                throw new ConflitoCatalogoException("A reserva não está atendida para retirada.");
+            }
+
+            var leitor = await leitores.ObterParaEmprestimoAsync(reserva.LeitorId, ct)
+                ?? throw new RegistroNaoEncontradoException("Leitor");
+            var exemplar = await exemplares.ObterParaEmprestimoAsync(reserva.ExemplarId!.Value, ct)
+                ?? throw new RegistroNaoEncontradoException("Exemplar");
+
+            if (await emprestimos.ExisteAtrasadoDoLeitorAsync(leitor.Id, hoje, ct))
+            {
+                throw new RegraEmprestimoException("O leitor possui empréstimo atrasado e não pode fazer novo empréstimo.");
+            }
+
+            var ativos = await emprestimos.ContarAtivosDoLeitorAsync(leitor.Id, ct);
+            if (politica.AtingiuLimite(ativos))
+            {
+                throw new RegraEmprestimoException(
+                    $"O leitor atingiu o limite de {politica.LimiteAtivos} empréstimos ativos.");
+            }
+
+            exemplar.EmprestarReservado();
+            reserva.Concluir(hoje);
+
+            var emprestimo = new Emprestimo(exemplar.Id, leitor.Id, hoje, politica.PrazoDias);
+            emprestimos.Adicionar(emprestimo);
+            emprestimoId = emprestimo.Id;
+        }, ct);
+
+        return emprestimoId;
     }
 
     // Média em dias das devoluções cuja data está dentro do período, inclusive nas pontas.
