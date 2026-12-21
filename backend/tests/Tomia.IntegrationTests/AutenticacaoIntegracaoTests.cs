@@ -9,15 +9,30 @@ using Microsoft.IdentityModel.Tokens;
 namespace Tomia.IntegrationTests;
 
 [Collection("Aplicacao")]
-public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
+public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IAsyncLifetime
 {
+    // Um host por classe: os testes não alteram o host, então ele pode ser compartilhado.
+    private FabricaAplicacaoTeste _fabrica = null!;
+    private HttpClient cliente = null!;
+
+    public Task InitializeAsync()
+    {
+        _fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
+        cliente = _fabrica.CriarCliente();
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync()
+    {
+        cliente.Dispose();
+        await _fabrica.DisposeAsync();
+    }
+
     private sealed record TokenResposta(string Token, DateTimeOffset ExpiraEm);
 
     [Fact]
     public async Task Login_com_credenciais_validas_retorna_200_com_token_decodificavel()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
 
         var resposta = await cliente.PostAsJsonAsync("/auth/login",
             new { usuario = ConfiguracaoTeste.Usuario, senha = ConfiguracaoTeste.Senha });
@@ -33,8 +48,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [Fact]
     public async Task Login_com_senha_incorreta_retorna_401_e_nenhum_token()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
 
         var resposta = await cliente.PostAsJsonAsync("/auth/login",
             new { usuario = ConfiguracaoTeste.Usuario, senha = "senha-errada" });
@@ -47,8 +60,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [Fact]
     public async Task Rotas_publicas_respondem_sem_token()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
 
         var saude = await cliente.GetAsync("/health");
         var documentacao = await cliente.GetAsync("/openapi/v1.json");
@@ -62,8 +73,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [Fact]
     public async Task Rota_administrativa_sem_cabecalho_de_autorizacao_retorna_401()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
 
         var resposta = await cliente.GetAsync(ConfiguracaoTeste.RotaAdministrativa);
 
@@ -75,8 +84,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [InlineData("")]
     public async Task Rota_administrativa_com_token_malformado_retorna_401(string token)
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
 
         var resposta = await ChamarComTokenAsync(cliente, token);
 
@@ -86,8 +93,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [Fact]
     public async Task Rota_administrativa_com_token_expirado_retorna_401()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
         var token = GerarToken(ConfiguracaoTeste.Segredo, expiraEm: DateTime.UtcNow.AddMinutes(-5));
 
         var resposta = await ChamarComTokenAsync(cliente, token);
@@ -98,8 +103,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [Fact]
     public async Task Rota_administrativa_com_assinatura_invalida_retorna_401()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
         var token = GerarToken("outro-segredo-de-integracao-com-mais-de-32-bytes", expiraEm: DateTime.UtcNow.AddMinutes(10));
 
         var resposta = await ChamarComTokenAsync(cliente, token);
@@ -110,8 +113,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [Fact]
     public async Task Rota_administrativa_com_token_valido_do_login_e_processada()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
         var login = await cliente.PostAsJsonAsync("/auth/login",
             new { usuario = ConfiguracaoTeste.Usuario, senha = ConfiguracaoTeste.Senha });
         var corpo = await login.Content.ReadFromJsonAsync<TokenResposta>();
@@ -124,8 +125,6 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IClassFixtu
     [Fact]
     public async Task Openapi_declara_esquema_bearer_jwt()
     {
-        await using var fabrica = new FabricaAplicacaoTeste(postgres.ConnectionString);
-        using var cliente = fabrica.CriarCliente();
 
         var documento = await cliente.GetStringAsync("/openapi/v1.json");
 

@@ -1,4 +1,5 @@
 using Api.Autenticacao;
+using Api.Catalogo;
 using Api.Saude;
 using Application.Autenticacao;
 using Infrastructure;
@@ -31,6 +32,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddAutenticacao(configuracaoAutenticacao);
+builder.Services.AddCatalogo();
 builder.Services.AddOpenApi(opcoes => opcoes.AddDocumentTransformer<EsquemaBearerOpenApiTransformer>());
 builder.Services.AddHealthChecks()
     .AddCheck<BancoDadosHealthCheck>("banco-dados");

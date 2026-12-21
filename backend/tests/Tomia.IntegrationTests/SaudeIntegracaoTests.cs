@@ -7,7 +7,7 @@ namespace Tomia.IntegrationTests;
 // definida antes de criar cada host de teste. A coleção "Aplicacao" impede que testes
 // de outras classes que sobem a API disputem a variável em paralelo.
 [Collection("Aplicacao")]
-public class SaudeIntegracaoTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
+public class SaudeIntegracaoTests(PostgresFixture postgres)
 {
     private const string VariavelConexao = "DATABASE_CONNECTION_STRING";
 
