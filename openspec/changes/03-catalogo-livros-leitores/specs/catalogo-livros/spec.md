@@ -33,11 +33,11 @@ O sistema SHALL permitir cadastrar exemplares físicos vinculados a um livro exi
 - **THEN** o sistema responde com status HTTP 404 e não cria o exemplar
 
 ### Requirement: Controle de estoque
-O sistema SHALL informar, para cada livro, a quantidade de exemplares disponíveis (sem empréstimo ativo e sem reserva atendida) e a quantidade total cadastrada.
+O sistema SHALL informar, para cada livro, a quantidade de exemplares disponíveis (no estado disponível) e a quantidade total cadastrada.
 
 #### Scenario: Consulta de estoque
-- **WHEN** um administrador consulta um livro com quatro exemplares, sendo um emprestado e um reservado
-- **THEN** o sistema informa total 4 e disponíveis 2
+- **WHEN** um administrador consulta um livro com quatro exemplares, sendo um emprestado
+- **THEN** o sistema informa total 4 e disponíveis 3
 
 ### Requirement: Listagem e detalhamento de livros
 O sistema SHALL listar livros com paginação e permitir consultar o detalhamento de um livro, incluindo seus exemplares.

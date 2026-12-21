@@ -22,7 +22,7 @@ O sistema SHALL cadastrar leitores identificados por CPF válido, e SHALL rejeit
 - **THEN** o sistema responde com status HTTP 409 e não cria outro leitor
 
 ### Requirement: Proteção de dado sensível na resposta
-O sistema SHALL exibir o CPF do leitor mascarado em todas as respostas, exceto no cadastro e na atualização feitos por administrador.
+O sistema SHALL exibir o CPF do leitor mascarado em todas as respostas, exceto no retorno do cadastro, que exibe o CPF completo.
 
 #### Scenario: Consulta mascarada
 - **WHEN** um administrador consulta um leitor com CPF 123.456.789-09

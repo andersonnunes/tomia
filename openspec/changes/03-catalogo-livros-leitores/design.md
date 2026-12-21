@@ -28,7 +28,7 @@ Base de camadas e banco vem de `01-base-backend-infra`. Autenticação das rotas
 
 **Premissa: leitor identificado só por CPF.** O enunciado fala em CPF/CNPJ, mas leitor de biblioteca é pessoa física. CNPJ fica como pendência; se o enunciado oficial exigir, entra como change separada.
 
-**Premissa: ISBN é o identificador de livro.** Tratado como "identificador do tema" para validação. ISBN-13 apenas; ISBN-10 é convertido ou rejeitado, a decidir na implementação.
+**Premissa: ISBN é o identificador de livro.** Tratado como "identificador do tema" para validação. ISBN-13 apenas; ISBN-10 é rejeitado com HTTP 400, sem conversão.
 
 **Mascaramento de CPF por padrão.** Leitor é dado pessoal; o padrão é mascarar em respostas de consulta, mostrando o CPF completo só no retorno do cadastro.
 

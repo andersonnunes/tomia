@@ -10,7 +10,7 @@ O fluxo central da biblioteca começa no cadastro: sem livros, exemplares e leit
 - Cadastro de exemplares físicos vinculados a cada livro, com estado de disponibilidade.
 - Cadastro, consulta, atualização e remoção de leitores, identificados por CPF.
 - Validação de CPF e de ISBN na entrada dos dados.
-- Listagem e detalhamento de livros, exemplares e leitores.
+- Listagem e detalhamento de livros e de leitores; os exemplares aparecem no detalhamento do livro.
 
 ## Capabilities
 
