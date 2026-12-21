@@ -13,7 +13,7 @@
 ## 3. Proteção das rotas
 
 - [ ] 3.1 Configurar a autenticação JWT Bearer do ASP.NET Core na camada de API, e verificar com teste que token ausente, malformado, expirado e com assinatura inválida resultam em 401.
-- [ ] 3.2 Exigir autenticação por política padrão e marcar como públicas (`AllowAnonymous`) apenas saúde, documentação e consulta do leitor, e verificar com teste que a rota de saúde responde sem token e uma rota administrativa de teste responde 401.
+- [ ] 3.2 Exigir autenticação por política padrão e marcar como públicas (`AllowAnonymous`) apenas saúde, documentação, a rota de autenticação e consulta do leitor, e verificar com teste que a rota de saúde e a rota de autenticação respondem sem token e que uma rota administrativa de teste responde 401.
 - [ ] 3.3 Documentar o esquema de segurança (Bearer JWT) na OpenAPI, e verificar que o Swagger UI mostra o campo de autorização.
 
 ## 4. Verificação
