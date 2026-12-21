@@ -1,4 +1,5 @@
 using Domain.Catalogo;
+using Domain.Emprestimos;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
@@ -10,6 +11,8 @@ public class TomiaDbContext(DbContextOptions<TomiaDbContext> options) : DbContex
     public DbSet<Exemplar> Exemplares => Set<Exemplar>();
 
     public DbSet<Leitor> Leitores => Set<Leitor>();
+
+    public DbSet<Emprestimo> Emprestimos => Set<Emprestimo>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

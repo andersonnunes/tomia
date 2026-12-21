@@ -45,6 +45,9 @@ internal sealed class RepositorioExemplaresEmMemoria : IRepositorioExemplares
     public Task<bool> ExisteEmprestadoAsync(Guid livroId, CancellationToken ct) =>
         Task.FromResult(Exemplares.Any(e => e.LivroId == livroId && e.Estado == EstadoExemplar.Emprestado));
 
+    public Task<Exemplar?> ObterParaEmprestimoAsync(Guid id, CancellationToken ct) =>
+        Task.FromResult(Exemplares.FirstOrDefault(e => e.Id == id));
+
     public void Adicionar(Exemplar exemplar) => Exemplares.Add(exemplar);
 }
 
@@ -54,6 +57,12 @@ internal sealed class RepositorioLeitoresEmMemoria : IRepositorioLeitores
 
     public Task<Leitor?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
         Task.FromResult(Leitores.FirstOrDefault(l => l.Id == id));
+
+    public Task<Leitor?> ObterParaEmprestimoAsync(Guid id, CancellationToken ct) =>
+        Task.FromResult(Leitores.FirstOrDefault(l => l.Id == id));
+
+    public Task<Leitor?> ObterPorCpfAsync(Cpf cpf, CancellationToken ct) =>
+        Task.FromResult(Leitores.FirstOrDefault(l => l.Cpf.Digitos == cpf.Digitos));
 
     public Task<bool> CpfExisteAsync(Cpf cpf, CancellationToken ct) =>
         Task.FromResult(Leitores.Any(l => l.Cpf.Digitos == cpf.Digitos));
@@ -74,5 +83,12 @@ internal sealed class UnidadeDeTrabalhoEmMemoria : IUnidadeDeTrabalho
     {
         Salvamentos++;
         return Task.CompletedTask;
+    }
+
+    // Sem rollback: os fakes só alteram estado depois das checagens, então a operação falha sem efeito.
+    public async Task ExecutarEmTransacaoAsync(Func<Task> operacao, CancellationToken ct)
+    {
+        await operacao();
+        await SalvarAsync(ct);
     }
 }

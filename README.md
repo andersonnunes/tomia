@@ -73,6 +73,15 @@ dotnet test Tomia.slnx
 - `tests/Tomia.UnitTests`: testes unitários de `Domain` e `Application`. O coverlet falha a execução se a cobertura de linhas agregada dessas camadas ficar abaixo de 80%.
 - `tests/Tomia.IntegrationTests`: testes contra PostgreSQL real. Usa Testcontainers, então o Docker precisa estar em execução. Cobre gravação e leitura de registro e as respostas 200 e 503 da rota de saúde.
 
+## Empréstimo e devolução
+
+Rotas administrativas (exigem token JWT): `POST /emprestimos` (201), `POST /emprestimos/devolucoes` (200), `GET /emprestimos/tempo-medio` (200). A consulta do leitor é pública: `GET /consulta/emprestimos?cpf=...`.
+
+Regras padrão, configuráveis na seção `Emprestimo` do `appsettings.json` (sem alteração de código): prazo de 14 dias e limite de 3 empréstimos ativos por leitor. Um leitor com empréstimo atrasado não pode pegar novo empréstimo (422). Essas regras são premissas, pois o enunciado não as define.
+
+- **Status atrasado:** é calculado na leitura, a partir da data prevista e da data atual do servidor. O atraso não é gravado e não há multa nesta versão.
+- **Limitação da consulta por CPF:** a rota não tem autenticação. Quem conhece um CPF cadastrado consegue ver os empréstimos desse leitor, e um CPF não cadastrado responde 404, o que permite enumerar leitores. A limitação foi aceita no MVP; a alternativa seria um token de leitor, mais complexo do que o escopo justifica.
+
 ## Arquitetura
 
 Monolito em camadas, em `backend/`:

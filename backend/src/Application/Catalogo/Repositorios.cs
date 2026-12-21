@@ -23,12 +23,20 @@ public interface IRepositorioExemplares
 
     Task<bool> ExisteEmprestadoAsync(Guid livroId, CancellationToken ct);
 
+    // Lê o exemplar com bloqueio de linha. Só deve ser chamado dentro de IUnidadeDeTrabalho.ExecutarEmTransacaoAsync.
+    Task<Exemplar?> ObterParaEmprestimoAsync(Guid id, CancellationToken ct);
+
     void Adicionar(Exemplar exemplar);
 }
 
 public interface IRepositorioLeitores
 {
     Task<Leitor?> ObterPorIdAsync(Guid id, CancellationToken ct);
+
+    Task<Leitor?> ObterPorCpfAsync(Cpf cpf, CancellationToken ct);
+
+    // Lê o leitor com bloqueio de linha. Só deve ser chamado dentro de IUnidadeDeTrabalho.ExecutarEmTransacaoAsync.
+    Task<Leitor?> ObterParaEmprestimoAsync(Guid id, CancellationToken ct);
 
     Task<bool> CpfExisteAsync(Cpf cpf, CancellationToken ct);
 
@@ -42,4 +50,7 @@ public interface IRepositorioLeitores
 public interface IUnidadeDeTrabalho
 {
     Task SalvarAsync(CancellationToken ct);
+
+    // Executa a operação em uma transação: grava as alterações ao fim e desfaz tudo se ela lançar exceção.
+    Task ExecutarEmTransacaoAsync(Func<Task> operacao, CancellationToken ct);
 }

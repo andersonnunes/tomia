@@ -25,5 +25,11 @@ public sealed class RepositorioExemplares(TomiaDbContext contexto) : IRepositori
     public Task<bool> ExisteEmprestadoAsync(Guid livroId, CancellationToken ct) =>
         contexto.Exemplares.AnyAsync(e => e.LivroId == livroId && e.Estado == EstadoExemplar.Emprestado, ct);
 
+    // FOR UPDATE segura a linha até o fim da transação: a requisição concorrente espera e lê o estado já commitado.
+    public Task<Exemplar?> ObterParaEmprestimoAsync(Guid id, CancellationToken ct) =>
+        contexto.Exemplares
+            .FromSql($"SELECT * FROM exemplares WHERE \"Id\" = {id} FOR UPDATE")
+            .FirstOrDefaultAsync(ct);
+
     public void Adicionar(Exemplar exemplar) => contexto.Exemplares.Add(exemplar);
 }

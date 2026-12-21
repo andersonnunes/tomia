@@ -1,4 +1,5 @@
 using Application.Catalogo;
+using Application.Emprestimos;
 using Domain.Catalogo;
 using Microsoft.AspNetCore.Http;
 
@@ -24,6 +25,10 @@ public static class TradutorErrosCatalogo
         catch (ConflitoCatalogoException ex)
         {
             return Results.Problem(title: ex.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+        catch (RegraEmprestimoException ex)
+        {
+            return Results.Problem(title: ex.Message, statusCode: StatusCodes.Status422UnprocessableEntity);
         }
     }
 }

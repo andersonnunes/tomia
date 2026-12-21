@@ -1,9 +1,13 @@
+using Application.Emprestimos;
 using Domain.Catalogo;
 
 namespace Application.Catalogo;
 
 // Casos de uso de leitores. CPF é mascarado em todas as respostas, exceto no retorno do cadastro.
-public sealed class ServicoCatalogoLeitores(IRepositorioLeitores leitores, IUnidadeDeTrabalho unidadeDeTrabalho)
+public sealed class ServicoCatalogoLeitores(
+    IRepositorioLeitores leitores,
+    IRepositorioEmprestimos emprestimos,
+    IUnidadeDeTrabalho unidadeDeTrabalho)
 {
     public async Task<LeitorCriado> CadastrarAsync(string? nome, string? cpf, CancellationToken ct)
     {
@@ -46,10 +50,15 @@ public sealed class ServicoCatalogoLeitores(IRepositorioLeitores leitores, IUnid
         await unidadeDeTrabalho.SalvarAsync(ct);
     }
 
-    // A regra de empréstimo ativo bloqueia a remoção só a partir de 04-emprestimo-devolucao.
     public async Task RemoverAsync(Guid id, CancellationToken ct)
     {
         var leitor = await ObterLeitorAsync(id, ct);
+
+        if (await emprestimos.ExisteAtivoDoLeitorAsync(id, ct))
+        {
+            throw new ConflitoCatalogoException("O leitor possui empréstimo ativo e não pode ser removido.");
+        }
+
         leitores.Remover(leitor);
         await unidadeDeTrabalho.SalvarAsync(ct);
     }
