@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace Tomia.IntegrationTests;
 
 // A API lê DATABASE_CONNECTION_STRING na inicialização, por isso a variável é
-// definida antes de criar cada host de teste. Testes da mesma classe rodam em sequência.
+// definida antes de criar cada host de teste. A coleção "Aplicacao" impede que testes
+// de outras classes que sobem a API disputem a variável em paralelo.
+[Collection("Aplicacao")]
 public class SaudeIntegracaoTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
     private const string VariavelConexao = "DATABASE_CONNECTION_STRING";
