@@ -19,7 +19,7 @@
 
 ## 4. Casos de uso e API
 
-- [ ] 4.1 Implementar casos de uso de cadastro, consulta, atualização, remoção e listagem de livros e leitores, e cadastro de exemplares, e verificar com testes de aplicação que o estoque retorna total e disponíveis corretos e que a remoção de livro com exemplar emprestado é rejeitada. O teste de remoção de leitor com empréstimo ativo fica pendente até `04-emprestimo-devolucao`.
+- [x] 4.1 Implementar casos de uso de cadastro, consulta, atualização, remoção e listagem de livros e leitores, e cadastro de exemplares, e verificar com testes de aplicação que o estoque retorna total e disponíveis corretos e que a remoção de livro com exemplar emprestado é rejeitada. O teste de remoção de leitor com empréstimo ativo fica pendente até `04-emprestimo-devolucao`.
 - [x] 4.2 Expor as rotas REST de livros, exemplares e leitores com paginação e códigos 201, 204, 400, 404 e 409, e verificar com testes de integração de cada código.
 - [x] 4.3 Garantir que as rotas administrativas exigem autenticação, e verificar com teste que uma chamada sem token recebe 401 (depende de `02-autenticacao-jwt-admin`).
 

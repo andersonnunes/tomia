@@ -1,5 +1,7 @@
 using Application.Catalogo;
 using Domain.Catalogo;
+using Domain.Emprestimos;
+using Tomia.UnitTests.Emprestimos;
 
 namespace Tomia.UnitTests.Catalogo;
 
@@ -8,11 +10,12 @@ public class ServicoCatalogoLeitoresTests
     private const string CpfValido = "12345678909";
 
     private readonly RepositorioLeitoresEmMemoria _leitores = new();
+    private readonly RepositorioEmprestimosEmMemoria _emprestimos = new();
     private readonly ServicoCatalogoLeitores _servico;
 
     public ServicoCatalogoLeitoresTests()
     {
-        _servico = new ServicoCatalogoLeitores(_leitores, new UnidadeDeTrabalhoEmMemoria());
+        _servico = new ServicoCatalogoLeitores(_leitores, _emprestimos, new UnidadeDeTrabalhoEmMemoria());
     }
 
     [Fact]
@@ -114,5 +117,29 @@ public class ServicoCatalogoLeitoresTests
     {
         await Assert.ThrowsAsync<RegistroNaoEncontradoException>(() =>
             _servico.RemoverAsync(Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Remover_leitor_com_emprestimo_ativo_lanca_conflito_e_mantem_o_cadastro()
+    {
+        var criado = await _servico.CadastrarAsync("Ana", CpfValido, CancellationToken.None);
+        _emprestimos.Emprestimos.Add(new Emprestimo(Guid.NewGuid(), criado.Id, new DateOnly(2026, 12, 1), 14));
+
+        await Assert.ThrowsAsync<ConflitoCatalogoException>(() =>
+            _servico.RemoverAsync(criado.Id, CancellationToken.None));
+        Assert.Single(_leitores.Leitores);
+    }
+
+    [Fact]
+    public async Task Remover_leitor_com_emprestimo_devolvido_permite_a_remocao()
+    {
+        var criado = await _servico.CadastrarAsync("Ana", CpfValido, CancellationToken.None);
+        var emprestimo = new Emprestimo(Guid.NewGuid(), criado.Id, new DateOnly(2026, 12, 1), 14);
+        emprestimo.Devolver(new DateOnly(2026, 12, 5));
+        _emprestimos.Emprestimos.Add(emprestimo);
+
+        await _servico.RemoverAsync(criado.Id, CancellationToken.None);
+
+        Assert.Empty(_leitores.Leitores);
     }
 }

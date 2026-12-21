@@ -70,6 +70,20 @@ public class AutenticacaoIntegracaoTests(PostgresFixture postgres) : IAsyncLifet
         Assert.Equal(HttpStatusCode.OK, swagger.StatusCode);
     }
 
+    // Tarefa 3.2: as rotas marcadas com AllowAnonymous respondem sem token, e a rota administrativa de teste não.
+    [Fact]
+    public async Task Rotas_marcadas_como_publicas_respondem_sem_token_e_administrativa_exige_token()
+    {
+        var login = await cliente.PostAsJsonAsync("/auth/login",
+            new { usuario = ConfiguracaoTeste.Usuario, senha = ConfiguracaoTeste.Senha });
+        var consultaLeitor = await cliente.GetAsync("/consulta/emprestimos?cpf=12345678909");
+        var administrativa = await cliente.GetAsync(ConfiguracaoTeste.RotaAdministrativa);
+
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        Assert.NotEqual(HttpStatusCode.Unauthorized, consultaLeitor.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, administrativa.StatusCode);
+    }
+
     [Fact]
     public async Task Rota_administrativa_sem_cabecalho_de_autorizacao_retorna_401()
     {

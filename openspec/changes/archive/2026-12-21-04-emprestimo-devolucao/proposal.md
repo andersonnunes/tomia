@@ -26,4 +26,5 @@ Empréstimo e devolução são o núcleo do domínio da biblioteca e o principal
 - Agregado Emprestimo no domínio, usando Exemplar e Leitor de `03-catalogo-livros-leitores`.
 - Endpoints de empréstimo e devolução (administrativos) e de consulta do leitor (público).
 - Depende de `03-catalogo-livros-leitores` e de `02-autenticacao-jwt-admin`.
+- Não depende da implementação de `05-reserva-livros`, mas a devolução deve permitir que 05 mude o destino do exemplar (reservado em vez de disponível). Os estados `reservado` e a regra de reserva são de 05.
 - Regras como prazo de devolução e limite de empréstimos por leitor são premissas (ver design).

@@ -16,7 +16,7 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221214833_CatalogoLivrosLeitores";
+    public override string LastMigrationId => "20261221223428_EmprestimoDevolucao";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -103,11 +103,63 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("livros");
             });
 
+        modelBuilder.Entity("Domain.Emprestimos.Emprestimo", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly?>("DataDevolucao")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("DataEmprestimo")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("DataPrevista")
+                    .HasColumnType("date");
+
+                b.Property<string>("Estado")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid>("ExemplarId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("LeitorId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExemplarId")
+                    .IsUnique()
+                    .HasFilter("\"Estado\" = 'Ativo'");
+
+                b.HasIndex("LeitorId", "Estado");
+
+                b.ToTable("emprestimos");
+            });
+
         modelBuilder.Entity("Domain.Catalogo.Exemplar", b =>
             {
                 b.HasOne("Domain.Catalogo.Livro", null)
                     .WithMany()
                     .HasForeignKey("LivroId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Domain.Emprestimos.Emprestimo", b =>
+            {
+                b.HasOne("Domain.Catalogo.Exemplar", null)
+                    .WithMany()
+                    .HasForeignKey("ExemplarId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Domain.Catalogo.Leitor", null)
+                    .WithMany()
+                    .HasForeignKey("LeitorId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

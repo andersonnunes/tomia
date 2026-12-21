@@ -9,6 +9,15 @@ public sealed class RepositorioLeitores(TomiaDbContext contexto) : IRepositorioL
     public Task<Leitor?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
         contexto.Leitores.FirstOrDefaultAsync(l => l.Id == id, ct);
 
+    // Serializa empréstimos concorrentes do mesmo leitor, para que o limite de ativos seja respeitado.
+    public Task<Leitor?> ObterParaEmprestimoAsync(Guid id, CancellationToken ct) =>
+        contexto.Leitores
+            .FromSql($"SELECT * FROM leitores WHERE \"Id\" = {id} FOR UPDATE")
+            .FirstOrDefaultAsync(ct);
+
+    public Task<Leitor?> ObterPorCpfAsync(Cpf cpf, CancellationToken ct) =>
+        contexto.Leitores.FirstOrDefaultAsync(l => l.Cpf == cpf, ct);
+
     public Task<bool> CpfExisteAsync(Cpf cpf, CancellationToken ct) =>
         contexto.Leitores.AnyAsync(l => l.Cpf == cpf, ct);
 
