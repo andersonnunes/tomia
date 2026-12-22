@@ -4,6 +4,8 @@ services:
     ports:
       - "8080:8080"
     environment:
+      # Desenvolvimento fixo: libera HTTP local e a documentação, e desliga o redirecionamento para HTTPS e o HSTS.
+      ASPNETCORE_ENVIRONMENT: Development
       DATABASE_CONNECTION_STRING: "Host=db;Port=5432;Database=${POSTGRES_DB:?defina POSTGRES_DB com o nome do banco};Username=${POSTGRES_USER:?defina POSTGRES_USER com o usuário do banco};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD com a senha do banco}"
       JWT_SEGREDO: ${JWT_SEGREDO:?defina JWT_SEGREDO com pelo menos 32 bytes}
       JWT_VALIDADE_MINUTOS: ${JWT_VALIDADE_MINUTOS:-60}

@@ -29,3 +29,5 @@ Hoje a validação do fluxo completo da API (cadastro, empréstimo, devolução,
 - Documentação: uma seção curta no `README.md` indicando como executar o script (a ser feita na implementação).
 - Dependências: `bash`, `curl` e `jq` na máquina que executa o script. Nenhuma dependência nova no back-end.
 - Ambiente: exige a API no ar com `ASPNETCORE_ENVIRONMENT=Development` quando acessada por HTTP local.
+- Configuração: `.env.example` novo, com as variáveis do compose e valores vazios. `.env` entra no `.gitignore`.
+- Compose: `docker-compose.yml` passa a definir `ASPNETCORE_ENVIRONMENT: Development` no serviço `api`, por decisão do responsável pelo projeto. Isso desliga o redirecionamento HTTPS, o HSTS e a ocultação da documentação definidos na change 07. Em implantação, essa linha deve ser removida.

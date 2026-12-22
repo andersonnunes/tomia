@@ -28,7 +28,7 @@ A API expõe as rotas de livros, exemplares, leitores, empréstimos, consulta do
 
 ## Risks / Trade-offs
 
-- [Redirecionamento 307 em produção, que quebra o `curl` sem `-L`] → o script aceita `BASE_URL` com HTTPS e usa `--fail-with-body` para mostrar o corpo do erro; o README indica `ASPNETCORE_ENVIRONMENT=Development` para teste local.
+- [Redirecionamento 307 em produção, que quebra o `curl` sem `-L`] → o script aceita `BASE_URL` com HTTPS. Decisão: a comparação explícita do status substitui `--fail-with-body`, porque os casos negativos esperam 4xx; em falha, o script imprime o corpo da resposta. O README indica `ASPNETCORE_ENVIRONMENT=Development` para teste local.
 - [Regras de negócio mudarem (prazo, limite de empréstimos) e o script ficar desatualizado] → o script não codifica prazo nem limite; ele só verifica status e campos que a spec de empréstimo já garante.
 - [Execuções repetidas acumulam dados no banco] → aceito; os dados são únicos e o README documenta que `docker compose down -v` os apaga.
 - [Teste de consulta pública por CPF estourar 30 consultas por minuto se o script for rodado várias vezes seguidas] → uma consulta por execução, sem laço.
