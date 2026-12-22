@@ -82,6 +82,10 @@ Regras padrão, configuráveis na seção `Emprestimo` do `appsettings.json` (se
 - **Status atrasado:** é calculado na leitura, a partir da data prevista e da data atual do servidor. O atraso não é gravado e não há multa nesta versão.
 - **Limitação da consulta por CPF:** a rota não tem autenticação. Quem conhece um CPF cadastrado consegue ver os empréstimos desse leitor, e um CPF não cadastrado responde 404, o que permite enumerar leitores. A limitação foi aceita no MVP; a alternativa seria um token de leitor, mais complexo do que o escopo justifica.
 
+## Documentação DDD
+
+O modelo de domínio está em `ddd/`: o Event Storming dos fluxos de cadastro, empréstimo, devolução e reserva, o diagrama e a descrição dos agregados, e o glossário da linguagem ubíqua. Comece pelo [índice da documentação DDD](ddd/README.md).
+
 ## Arquitetura
 
 Monolito em camadas, em `backend/`:
