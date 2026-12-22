@@ -142,6 +142,10 @@ Regras padrão, configuráveis na seção `Emprestimo` do `appsettings.json` (se
 
 O modelo de domínio está em `ddd/`: o Event Storming dos fluxos de cadastro, empréstimo, devolução e reserva, o diagrama e a descrição dos agregados, e o glossário da linguagem ubíqua. Comece pelo [índice da documentação DDD](ddd/README.md).
 
+## Relatório de vulnerabilidades
+
+A análise de vulnerabilidades das dependências do back-end, com a ferramenta usada, o commit analisado e o tratamento de cada achado, está em [docs/relatorio-vulnerabilidades.md](docs/relatorio-vulnerabilidades.md).
+
 ## Arquitetura
 
 Monolito em camadas, em `backend/`:

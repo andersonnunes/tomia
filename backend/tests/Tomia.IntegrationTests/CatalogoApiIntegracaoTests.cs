@@ -118,6 +118,17 @@ public class CatalogoApiIntegracaoTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task Cadastro_de_leitor_com_cnpj_retorna_400_com_erro_no_campo_cpf()
+    {
+        // CNPJ de 14 dígitos: leitor é pessoa física, então o documento só pode ser CPF.
+        var resposta = await _cliente.PostAsJsonAsync("/leitores", new { nome = "Empresa Ltda", cpf = "11222333000181" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        var corpo = await resposta.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(corpo.GetProperty("errors").TryGetProperty("cpf", out _));
+    }
+
+    [Fact]
     public async Task Ciclo_de_vida_de_leitor_lista_atualiza_nome_e_remove_com_204_depois_404()
     {
         var criado = await (await _cliente.PostAsJsonAsync("/leitores",

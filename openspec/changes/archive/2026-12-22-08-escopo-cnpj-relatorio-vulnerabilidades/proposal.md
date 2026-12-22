@@ -11,7 +11,7 @@ O enunciado da Fase 1 (tema Biblioteca pública) pede validação de CPF/CNPJ e 
 
 - Registrar que CNPJ está fora do escopo do cadastro de leitores: o sistema valida somente CPF e não há requisito de CNPJ.
 - Definir o requisito do relatório de análise de vulnerabilidades do código, com ferramenta de scan, escopo analisado, achados e tratamento de cada achado.
-- Nenhuma alteração de código nesta change. A geração do relatório e a execução do scan ficam para a fase de implementação.
+- Nenhuma alteração em `src/` nesta change. Acrescentado apenas um teste de integração para o cadastro de leitor com CNPJ, que confirma o escopo. A geração do relatório e a execução dos scans ficam para a fase de implementação.
 
 ## Capabilities
 
@@ -25,4 +25,4 @@ O enunciado da Fase 1 (tema Biblioteca pública) pede validação de CPF/CNPJ e 
 
 - Specs: novo `openspec/specs/analise-seguranca-codigo/` (após arquivamento) e delta em `cadastro-leitores`.
 - Documentação: relatório de vulnerabilidades no repositório, a ser criado na implementação.
-- Código: nenhum nesta change.
+- Código: nenhuma alteração em `backend/src`. Em `backend/tests`, um teste de integração novo (`Cadastro_de_leitor_com_cnpj_retorna_400_com_erro_no_campo_cpf`) para o escopo de CPF.

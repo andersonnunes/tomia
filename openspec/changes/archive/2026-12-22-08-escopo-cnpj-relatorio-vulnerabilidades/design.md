@@ -19,10 +19,11 @@ O cadastro de leitores já valida CPF com dígito verificador (`backend/src/Doma
 
 ## Decisions
 
-**Ferramenta de análise (padrão proposto, a confirmar):** `dotnet list package --vulnerable --include-transitive`, executado sobre a solução `backend/Tomia.slnx`.
-- Motivo: vem com o SDK já usado pelo Dockerfile, não adiciona dependência e cobre pacotes NuGet, inclusive transitivos.
-- Alternativa: um scanner externo de código (por exemplo, Semgrep) ou de imagem (por exemplo, Trivy). Cobrem mais tipos de problema, mas exigem instalação e decisão de ferramenta que o enunciado não fixa.
-- Limitação: o comando analisa dependências, não o código-fonte. Se o enunciado exigir análise estática do código (SAST), esta decisão precisa ser revista.
+**Ferramentas de análise (definidas após a confirmação de que o enunciado exige SAST):**
+- **SAST (principal):** Semgrep com o conjunto de regras `p/csharp`, executado sobre `backend/src`. Analisa o código-fonte, que é o alvo do requisito.
+- **Dependências (complementar):** `dotnet list backend/Tomia.slnx package --vulnerable --include-transitive`. Vem com o SDK já usado pelo Dockerfile e cobre pacotes NuGet, inclusive transitivos.
+- **Imagem Docker (complementar):** Trivy sobre a imagem construída a partir de `backend/Dockerfile`, para analisar pacotes do sistema operacional da imagem base e as dependências .NET publicadas.
+- Limitação do Semgrep: por padrão ele ignora os arquivos de teste, então os testes não são analisados.
 
 **Formato do relatório:** arquivo Markdown em `docs/`, com cabeçalho (ferramenta, commit analisado, data), tabela de achados (pacote, versão, severidade, tratamento) e seção de aceitação de risco com justificativa.
 
@@ -39,4 +40,5 @@ Não se aplica. Nenhuma mudança de comportamento em produção.
 
 ## Open Questions
 
-- O enunciado oficial da Fase 1 exige análise estática do código (SAST), ou basta uma análise de vulnerabilidades de dependências? A resposta define a ferramenta e pode alterar as tarefas.
+- Resposta (tarefa 1.1): confirmado no enunciado oficial da Fase 1 que o documento de identificação do leitor é somente CPF. CNPJ fica fora do escopo do cadastro de leitores.
+- Resposta: o enunciado oficial da Fase 1 exige análise estática do código (SAST). A ferramenta SAST foi adicionada em Decisions e a análise de dependências ficou como complementar.
