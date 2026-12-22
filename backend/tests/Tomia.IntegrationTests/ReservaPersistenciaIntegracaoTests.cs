@@ -16,7 +16,7 @@ public class ReservaPersistenciaIntegracaoTests(PostgresFixture postgres)
     private static TomiaDbContext CriarContexto(string connectionString)
     {
         var options = new DbContextOptionsBuilder<TomiaDbContext>().UseNpgsql(connectionString).Options;
-        return new TomiaDbContext(options);
+        return new TomiaDbContext(options, CifraTeste.Cifrador);
     }
 
     [Fact]

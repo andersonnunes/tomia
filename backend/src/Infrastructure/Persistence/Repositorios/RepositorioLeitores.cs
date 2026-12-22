@@ -1,10 +1,11 @@
 using Application.Catalogo;
 using Domain.Catalogo;
+using Infrastructure.Persistence.Configuracoes;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositorios;
 
-public sealed class RepositorioLeitores(TomiaDbContext contexto) : IRepositorioLeitores
+public sealed class RepositorioLeitores(TomiaDbContext contexto, ICifradorCpf cifrador) : IRepositorioLeitores
 {
     public Task<Leitor?> ObterPorIdAsync(Guid id, CancellationToken ct) =>
         contexto.Leitores.FirstOrDefaultAsync(l => l.Id == id, ct);
@@ -15,11 +16,20 @@ public sealed class RepositorioLeitores(TomiaDbContext contexto) : IRepositorioL
             .FromSql($"SELECT * FROM leitores WHERE \"Id\" = {id} FOR UPDATE")
             .FirstOrDefaultAsync(ct);
 
-    public Task<Leitor?> ObterPorCpfAsync(Cpf cpf, CancellationToken ct) =>
-        contexto.Leitores.FirstOrDefaultAsync(l => l.Cpf == cpf, ct);
+    // Busca pelo índice HMAC: o CPF cifrado muda a cada gravação, então não serve para comparação direta.
+    public Task<Leitor?> ObterPorCpfAsync(Cpf cpf, CancellationToken ct)
+    {
+        var indice = IndiceDe(cpf);
+        return contexto.Leitores.FirstOrDefaultAsync(
+            l => EF.Property<string>(l, LeitorConfiguracao.PropriedadeIndice) == indice, ct);
+    }
 
-    public Task<bool> CpfExisteAsync(Cpf cpf, CancellationToken ct) =>
-        contexto.Leitores.AnyAsync(l => l.Cpf == cpf, ct);
+    public Task<bool> CpfExisteAsync(Cpf cpf, CancellationToken ct)
+    {
+        var indice = IndiceDe(cpf);
+        return contexto.Leitores.AnyAsync(
+            l => EF.Property<string>(l, LeitorConfiguracao.PropriedadeIndice) == indice, ct);
+    }
 
     public async Task<Pagina<Leitor>> ListarAsync(int numero, int tamanho, CancellationToken ct)
     {
@@ -33,4 +43,6 @@ public sealed class RepositorioLeitores(TomiaDbContext contexto) : IRepositorioL
     public void Adicionar(Leitor leitor) => contexto.Leitores.Add(leitor);
 
     public void Remover(Leitor leitor) => contexto.Leitores.Remove(leitor);
+
+    private string IndiceDe(Cpf cpf) => cifrador.CalcularIndice(cpf.Digitos);
 }

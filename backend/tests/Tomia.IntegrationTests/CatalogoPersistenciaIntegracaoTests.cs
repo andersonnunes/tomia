@@ -13,7 +13,7 @@ public class CatalogoPersistenciaIntegracaoTests(PostgresFixture postgres)
     private static TomiaDbContext CriarContexto(string connectionString)
     {
         var options = new DbContextOptionsBuilder<TomiaDbContext>().UseNpgsql(connectionString).Options;
-        return new TomiaDbContext(options);
+        return new TomiaDbContext(options, CifraTeste.Cifrador);
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class CatalogoPersistenciaIntegracaoTests(PostgresFixture postgres)
         await using var contexto = CriarContexto(await postgres.NovoBancoAsync());
         await contexto.Database.MigrateAsync();
         var livros = new RepositorioLivros(contexto);
-        var leitores = new RepositorioLeitores(contexto);
+        var leitores = new RepositorioLeitores(contexto, CifraTeste.Cifrador);
         var unidade = new UnidadeDeTrabalho(contexto);
         var isbn = Isbn.Criar(Dados.IsbnValido());
         var cpf = Cpf.Criar(Dados.CpfValido());

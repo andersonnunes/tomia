@@ -23,6 +23,7 @@ public static class AutenticacaoEndpoints
                     : Results.Ok(new TokenResposta(resultado.Token, resultado.ExpiraEm));
             })
             .AllowAnonymous()
+            .RequireRateLimiting(Seguranca.LimitesRequisicao.PoliticaLogin)
             .WithName("Login");
 
         return app;

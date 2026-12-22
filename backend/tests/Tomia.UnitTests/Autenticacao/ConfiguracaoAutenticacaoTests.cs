@@ -65,6 +65,17 @@ public class ConfiguracaoAutenticacaoTests
     }
 
     [Fact]
+    public void Carregar_exige_ADMIN_USUARIO_sem_usar_o_nome_admin_como_padrao()
+    {
+        var semUsuario = AmbienteCompleto();
+        semUsuario.Remove(ConfiguracaoAutenticacao.VariavelAdminUsuario);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => ConfiguracaoAutenticacao.Carregar(Ambiente(semUsuario)));
+
+        Assert.Contains(ConfiguracaoAutenticacao.VariavelAdminUsuario, ex.Message);
+    }
+
+    [Fact]
     public void Carregar_usa_validade_padrao_de_60_minutos()
     {
         var configuracao = ConfiguracaoAutenticacao.Carregar(Ambiente(AmbienteCompleto()));

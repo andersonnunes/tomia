@@ -17,7 +17,7 @@ public class ReservaServicoIntegracaoTests(PostgresFixture postgres)
     private static TomiaDbContext CriarContexto(string connectionString)
     {
         var options = new DbContextOptionsBuilder<TomiaDbContext>().UseNpgsql(connectionString).Options;
-        return new TomiaDbContext(options);
+        return new TomiaDbContext(options, CifraTeste.Cifrador);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class ReservaServicoIntegracaoTests(PostgresFixture postgres)
         var servicoEmprestimo = new ServicoEmprestimo(
             new RepositorioEmprestimos(contexto),
             new RepositorioExemplares(contexto),
-            new RepositorioLeitores(contexto),
+            new RepositorioLeitores(contexto, CifraTeste.Cifrador),
             unidade,
             politicaEmprestimo,
             relogio,
@@ -58,7 +58,7 @@ public class ReservaServicoIntegracaoTests(PostgresFixture postgres)
         var servicoReservas = new ServicoReservas(
             reservas,
             new RepositorioLivros(contexto),
-            new RepositorioLeitores(contexto),
+            new RepositorioLeitores(contexto, CifraTeste.Cifrador),
             new RepositorioExemplares(contexto),
             new RepositorioEmprestimos(contexto),
             unidade,

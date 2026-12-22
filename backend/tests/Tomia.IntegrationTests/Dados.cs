@@ -34,7 +34,7 @@ internal static class Dados
     public static async Task MigrarAsync(string connectionString)
     {
         var options = new DbContextOptionsBuilder<TomiaDbContext>().UseNpgsql(connectionString).Options;
-        await using var contexto = new TomiaDbContext(options);
+        await using var contexto = new TomiaDbContext(options, CifraTeste.Cifrador);
         await contexto.Database.MigrateAsync();
     }
 
