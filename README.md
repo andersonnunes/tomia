@@ -116,7 +116,7 @@ Os contadores ficam em memória, então o limite vale para uma única réplica d
 
 ## Desenvolvimento local sem proxy de TLS
 
-Em modo de produção, a API exige HTTPS. Para rodar localmente sem proxy, use um arquivo local (`docker-compose.local.yml`, acima) com `ASPNETCORE_ENVIRONMENT: Development` no serviço `api`. Nesse modo, o redirecionamento HTTPS e o HSTS ficam desligados e a documentação fica disponível.
+Em modo de produção, a API exige HTTPS. O `docker-compose.yml` do repositório já define `ASPNETCORE_ENVIRONMENT: Development` no serviço `api`, então roda localmente sem proxy. Nesse modo, o redirecionamento HTTPS e o HSTS ficam desligados e a documentação fica disponível. Em implantação, remova essa linha do compose.
 
 ## Testes
 
@@ -128,6 +128,32 @@ dotnet test Tomia.slnx
 
 - `tests/Tomia.UnitTests`: testes unitários de `Domain` e `Application`. O coverlet falha a execução se a cobertura de linhas agregada dessas camadas ficar abaixo de 80%.
 - `tests/Tomia.IntegrationTests`: testes contra PostgreSQL real. Usa Testcontainers, então o Docker precisa estar em execução. Cobre gravação e leitura de registro e as respostas 200 e 503 da rota de saúde.
+
+## Teste do fluxo com curl
+
+`scripts/teste-fluxo-curl.sh` percorre o fluxo completo contra a API já no ar: saúde, login, cadastro de livro, exemplar e leitor, empréstimo, consulta pública, devolução, tempo médio, reserva (criar, consultar, atender e retirar) e os casos negativos (login inválido, 404 de ids inexistentes e de CPF não cadastrado). Cada passo imprime o status esperado e o obtido, e o script sai com código diferente de zero na primeira falha.
+
+Pré-requisitos: `bash`, `curl` e `jq` na máquina que executa o script.
+
+Variáveis:
+
+- `BASE_URL`: endereço da API. Padrão `http://localhost:8080`.
+- `ADMIN_USUARIO` e `ADMIN_SENHA`: credenciais do administrador, obrigatórias. Não ficam no repositório; use os valores definidos no seu `.env` local.
+- `TESTAR_LIMITE_LOGIN=1`: opcional. Executa o teste de limite de login (429). Ele consome a cota de 5 tentativas a cada 900 segundos do IP, então não deixe para rodá-lo logo depois de outra execução.
+
+Execução, na raiz do projeto, com a API no ar:
+
+```bash
+export ADMIN_USUARIO="seu-usuario-admin"
+export ADMIN_SENHA="sua-senha-admin"
+BASE_URL=http://localhost:8080 scripts/teste-fluxo-curl.sh
+```
+
+Observações:
+
+- Para HTTP local, a API precisa rodar com `ASPNETCORE_ENVIRONMENT=Development` (veja [Desenvolvimento local sem proxy de TLS](#desenvolvimento-local-sem-proxy-de-tls)). Fora de desenvolvimento, o HTTP é redirecionado para HTTPS e o `curl` não segue o redirecionamento, então o passo de saúde falha.
+- Cada execução cria livro, exemplar, leitores e empréstimos novos, com ISBN e CPF válidos gerados na hora. Por isso pode ser repetida sem resetar o banco. Os dados ficam no banco; `docker compose down -v` os apaga.
+- Cada execução faz duas tentativas de login (uma válida e uma com senha errada) e duas consultas públicas por CPF (uma do fluxo e uma do caso 404). Isso fica dentro dos [limites de requisição](#limites-de-requisição) para uma execução, mas rodar o script várias vezes seguidas pode esgotar a cota de login da janela de 900 segundos.
 
 ## Empréstimo e devolução
 
