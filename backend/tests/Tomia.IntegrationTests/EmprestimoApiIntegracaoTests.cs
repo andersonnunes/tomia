@@ -244,7 +244,7 @@ public class EmprestimoApiIntegracaoTests(PostgresFixture postgres) : IAsyncLife
     private TomiaDbContext CriarContexto()
     {
         var options = new DbContextOptionsBuilder<TomiaDbContext>().UseNpgsql(_connectionString).Options;
-        return new TomiaDbContext(options);
+        return new TomiaDbContext(options, CifraTeste.Cifrador);
     }
 
     // Empurra a data prevista para o passado, já que o teste não pode esperar dias reais.

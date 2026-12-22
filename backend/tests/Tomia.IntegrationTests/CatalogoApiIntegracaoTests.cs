@@ -169,7 +169,7 @@ public class CatalogoApiIntegracaoTests(PostgresFixture postgres) : IAsyncLifeti
     private async Task EmprestarPrimeiroExemplarAsync(Guid livroId)
     {
         var options = new DbContextOptionsBuilder<TomiaDbContext>().UseNpgsql(_connectionString).Options;
-        await using var contexto = new TomiaDbContext(options);
+        await using var contexto = new TomiaDbContext(options, CifraTeste.Cifrador);
         var exemplar = await contexto.Exemplares.Where(e => e.LivroId == livroId).OrderBy(e => e.Id).FirstAsync();
         exemplar.Emprestar();
         await contexto.SaveChangesAsync();

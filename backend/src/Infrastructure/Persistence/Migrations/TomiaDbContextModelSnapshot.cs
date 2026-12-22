@@ -16,7 +16,7 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221225215_ReservaLivros";
+    public override string LastMigrationId => "20261222140256_CpfCriptografado";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -56,9 +56,15 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Cpf")
                     .IsRequired()
-                    .HasMaxLength(11)
-                    .HasColumnType("character varying(11)")
-                    .HasColumnName("cpf");
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("cpf_criptografado");
+
+                b.Property<string>("CpfIndice")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("cpf_indice");
 
                 b.Property<string>("Nome")
                     .IsRequired()
@@ -67,7 +73,7 @@ partial class TomiaDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Cpf")
+                b.HasIndex("CpfIndice")
                     .IsUnique();
 
                 b.ToTable("leitores");

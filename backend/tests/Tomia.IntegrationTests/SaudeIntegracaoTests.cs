@@ -20,14 +20,26 @@ public class SaudeIntegracaoTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Health_retorna_503_quando_banco_esta_indisponivel()
+    public async Task Startup_falha_quando_banco_esta_indisponivel()
     {
-        // Porta sem nenhum serviço escutando: a conexão é recusada.
+        // Porta sem nenhum serviço escutando: a conexão é recusada. A conversão do CPF não pode rodar,
+        // então a API não sobe e não atende requisições.
         const string conexaoInvalida = "Host=localhost;Port=1;Database=tomia;Username=tomia;Password=tomia;Timeout=2";
-
-        var resposta = await ObterSaudeAsync(conexaoInvalida);
-
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, resposta.StatusCode);
+        var anterior = Environment.GetEnvironmentVariable(VariavelConexao);
+        Environment.SetEnvironmentVariable(VariavelConexao, conexaoInvalida);
+        try
+        {
+            await using var aplicacao = new WebApplicationFactory<Program>();
+            await Assert.ThrowsAnyAsync<Exception>(async () =>
+            {
+                using var cliente = aplicacao.CreateClient();
+                await cliente.GetAsync("/health");
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(VariavelConexao, anterior);
+        }
     }
 
     private static async Task<HttpResponseMessage> ObterSaudeAsync(string connectionString)

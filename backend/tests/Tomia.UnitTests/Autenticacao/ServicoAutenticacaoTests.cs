@@ -99,3 +99,25 @@ public class ServicoAutenticacaoTests
         public override DateTimeOffset GetUtcNow() => agora;
     }
 }
+
+public class ServicoAutenticacaoUsuarioConfiguradoTests
+{
+    private const string SegredoValido = "segredo-de-teste-com-mais-de-32-bytes-ok";
+    private const string SenhaAdmin = "senha-forte-admin";
+
+    [Fact]
+    public void Usuario_padrao_admin_nao_e_aceito_quando_o_administrador_configurado_e_outro()
+    {
+        var valores = new Dictionary<string, string?>
+        {
+            [ConfiguracaoAutenticacao.VariavelSegredo] = SegredoValido,
+            [ConfiguracaoAutenticacao.VariavelAdminUsuario] = "gestor",
+            [ConfiguracaoAutenticacao.VariavelAdminSenha] = SenhaAdmin,
+        };
+        var configuracao = ConfiguracaoAutenticacao.Carregar(nome => valores.GetValueOrDefault(nome));
+        var servico = new ServicoAutenticacao(configuracao, TimeProvider.System);
+
+        Assert.Null(servico.Autenticar("admin", SenhaAdmin));
+        Assert.NotNull(servico.Autenticar("gestor", SenhaAdmin));
+    }
+}

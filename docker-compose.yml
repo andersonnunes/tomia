@@ -4,27 +4,28 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DATABASE_CONNECTION_STRING: "Host=db;Port=5432;Database=${POSTGRES_DB:-tomia};Username=${POSTGRES_USER:-tomia};Password=${POSTGRES_PASSWORD:-tomia}"
+      DATABASE_CONNECTION_STRING: "Host=db;Port=5432;Database=${POSTGRES_DB:?defina POSTGRES_DB com o nome do banco};Username=${POSTGRES_USER:?defina POSTGRES_USER com o usuário do banco};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD com a senha do banco}"
       JWT_SEGREDO: ${JWT_SEGREDO:?defina JWT_SEGREDO com pelo menos 32 bytes}
       JWT_VALIDADE_MINUTOS: ${JWT_VALIDADE_MINUTOS:-60}
-      ADMIN_USUARIO: ${ADMIN_USUARIO:-admin}
+      ADMIN_USUARIO: ${ADMIN_USUARIO:?defina ADMIN_USUARIO com o nome do administrador}
       ADMIN_SENHA: ${ADMIN_SENHA:?defina ADMIN_SENHA com a senha do administrador}
+      CPF_CHAVE_CRIPTOGRAFIA: ${CPF_CHAVE_CRIPTOGRAFIA:?defina CPF_CHAVE_CRIPTOGRAFIA com 32 bytes em Base64}
+      CPF_CHAVE_INDICE: ${CPF_CHAVE_INDICE:?defina CPF_CHAVE_INDICE com 32 bytes em Base64}
     depends_on:
       db:
         condition: service_healthy
 
   db:
     image: postgres:17
-    ports:
-      - "5432:5432"
+    # Sem "ports": o banco só é alcançável pelos contêineres da stack.
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-tomia}
-      POSTGRES_USER: ${POSTGRES_USER:-tomia}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tomia}
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB com o nome do banco}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER com o usuário do banco}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD com a senha do banco}
     volumes:
       - tomia-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tomia} -d ${POSTGRES_DB:-tomia}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10

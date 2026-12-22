@@ -40,13 +40,13 @@ As variáveis `POSTGRES_PASSWORD`, `POSTGRES_USER`, `POSTGRES_DB` e `ADMIN_USUAR
 **5. Criptografia do CPF com AES-GCM e índice derivado por HMAC-SHA256.**
 - `cpf_criptografado`: CPF cifrado com AES-256-GCM, usando uma chave de 32 bytes vinda de `CPF_CHAVE_CRIPTOGRAFIA`. Cada valor recebe um nonce aleatório.
 - `cpf_indice`: HMAC-SHA256 dos 11 dígitos, com chave separada (`CPF_CHAVE_INDICE`). Tem índice único, e é com ele que a unicidade e a busca por CPF são feitas. Como o AES-GCM usa nonce aleatório, cifrar não serve para busca direta.
-- A coluna `cpf` em texto claro é removida pela migração.
+- A coluna `cpf` em texto claro não é removida pela migração EF. Ela é removida pelo passo de dados da decisão 6, depois da conversão.
 - Alternativa descartada: `pgcrypto` no banco. A chave ficaria no mesmo lugar dos dados, o que anula a proteção contra quem acessa o banco.
 - Alternativa descartada: hash simples (SHA-256) do CPF. CPF tem espaço pequeno e é vulnerável a dicionário; a chave no HMAC resolve isso.
 - `Cpf` (domínio) continua validando o dígito verificador e expondo `Mascarado()` e `Formatado()`. A criptografia fica na configuração de persistência, por um conversor, para o domínio não conhecer a chave.
 
 **6. Migração de dados em duas etapas.**
-A migração EF cria as colunas novas e o índice. Em seguida, um passo de aplicação, executado uma vez na inicialização antes de atender requisições, preenche `cpf_criptografado` e `cpf_indice` a partir de `cpf` e então remove `cpf`. Fazer isso em SQL puro exigiria a chave dentro do banco, o que a decisão 5 descarta.
+A migração EF cria as colunas novas e o índice único de `cpf_indice`. Para que novos leitores possam ser gravados antes da remoção de `cpf`, a migração também torna `cpf` anulável; as colunas novas são criadas anuláveis e só passam a obrigatórias no passo de dados. Em seguida, um passo de aplicação, executado uma vez na inicialização antes de atender requisições, preenche `cpf_criptografado` e `cpf_indice` a partir de `cpf`, confere a contagem e então remove `cpf`. Fazer isso em SQL puro exigiria a chave dentro do banco, o que a decisão 5 descarta.
 
 ## Risks / Trade-offs
 
@@ -63,3 +63,16 @@ A migração EF cria as colunas novas e o índice. Em seguida, um passo de aplic
 2. Subir a nova versão com as chaves definidas. O passo de dados preenche as colunas novas, valida a contagem de leitores e só então remove `cpf`, tudo em uma transação.
 3. Rollback: reverter a versão da aplicação e restaurar o banco a partir do backup feito antes do passo 2. A migração de dados não é reversível sem a chave, então o backup é obrigatório.
 4. Ativar HTTPS/HSTS somente depois que o proxy de TLS estiver no ar, para não quebrar o acesso.
+
+## Resultado da verificação
+
+Suíte executada com `dotnet test backend/Tomia.slnx` na branch `change-07-hardening-seguranca`, após a última alteração de código:
+
+| Projeto | Aprovados | Com falha | Total |
+| --- | --- | --- | --- |
+| Tomia.UnitTests | 159 | 0 | 159 |
+| Tomia.IntegrationTests | 79 | 0 | 79 |
+
+Os testes de integração usam PostgreSQL real via Testcontainers. Os cenários de `docker-compose.yml` são validados por `ComposeIntegracaoTests`, com `docker compose config`.
+
+Verificação manual complementar: a stack foi subida com `docker compose` em um projeto temporário. A conversão do CPF de um leitor legado rodou no startup, a consulta pública encontrou o leitor convertido (200), o cadastro cifrado respondeu 201 e a duplicata 409, a documentação respondeu 404 em implantação, e o login bloqueou a sexta tentativa com 429 e `Retry-After`.

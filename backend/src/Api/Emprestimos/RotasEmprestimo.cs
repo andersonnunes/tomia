@@ -58,6 +58,7 @@ public sealed class RotasEmprestimo : IConfiguradorRotas
         consulta.MapGet("/emprestimos", ConsultarEmprestimos)
             .WithName("ConsultarEmprestimosLeitor")
             .AllowAnonymous()
+            .RequireRateLimiting(Seguranca.LimitesRequisicao.PoliticaConsultaEmprestimos)
             .Produces<ConsultaEmprestimosResposta>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);

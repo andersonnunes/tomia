@@ -12,7 +12,7 @@ public class EmprestimoPersistenciaIntegracaoTests(PostgresFixture postgres)
     private static TomiaDbContext CriarContexto(string connectionString)
     {
         var options = new DbContextOptionsBuilder<TomiaDbContext>().UseNpgsql(connectionString).Options;
-        return new TomiaDbContext(options);
+        return new TomiaDbContext(options, CifraTeste.Cifrador);
     }
 
     // Cria livro, exemplar e leitor no banco e devolve seus identificadores.
